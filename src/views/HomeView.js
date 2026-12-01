@@ -5,7 +5,7 @@
 import { musicStore, playerStore, uiStore, authStore } from '../store/index.js';
 import { getIcon, createIconButton } from '../utils/icons.js';
 import { $, $$, h, fmtTime, fmtCount, escapeHtml } from '../utils/format.js';
-import { renderTrackList } from '../components/TrackRow.js';
+import { checkAndTrackPlay } from '../components/PaymentModal.js';
 import { navigate } from '../router/index.js';
 
 let homeEl = null;
@@ -226,6 +226,11 @@ function playTrackFromContext(trackId, context, root) {
   const trackIds = Array.from(trackRows).map(r => r.getAttribute('data-tid'));
   const index = trackIds.indexOf(trackId);
 
+  // Check premium status before playing
+  if (!checkAndTrackPlay(trackId)) {
+    return;
+  }
+
   // Get track metadata from music store
   const music = musicStore.get();
   const track = music.tracks[trackId] || { id: trackId };
@@ -252,6 +257,12 @@ function playArtistTracks(artistId) {
 
   if (tracks.length) {
     const track = music.tracks[tracks[0]] || { id: tracks[0] };
+
+    // Check premium status before playing
+    if (!checkAndTrackPlay(tracks[0])) {
+      return;
+    }
+
     playerStore.set({
       queue: tracks,
       queueIndex: 0,

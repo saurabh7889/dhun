@@ -6,6 +6,7 @@ import { musicStore, playerStore } from '../store/index.js';
 import { getIcon } from '../utils/icons.js';
 import { $, $$, h, escapeHtml } from '../utils/format.js';
 import { navigate as routerNavigate } from '../router/index.js';
+import { checkAndTrackPlay } from '../components/PaymentModal.js';
 
 let artistEl = null;
 
@@ -132,6 +133,11 @@ function playArtistTracks(artistId) {
   const trackIds = albums.flatMap(a => a.trackIds || []);
 
   if (trackIds.length) {
+    // Check premium status before playing
+    if (!checkAndTrackPlay(trackIds[0])) {
+      return;
+    }
+
     const track = music.tracks[trackIds[0]] || { id: trackIds[0] };
     playerStore.set({
       queue: trackIds,
@@ -169,6 +175,11 @@ function playTrackFromContext(trackId, context, root) {
   const trackRows = $$('.trow[data-tid]', root);
   const trackIds = Array.from(trackRows).map(r => r.getAttribute('data-tid'));
   const index = trackIds.indexOf(trackId);
+
+  // Check premium status before playing
+  if (!checkAndTrackPlay(trackId)) {
+    return;
+  }
 
   const music = musicStore.get();
   const track = music.tracks[trackId] || { id: trackId };

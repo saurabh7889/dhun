@@ -2,6 +2,7 @@
    DHUN — Main Entry Point
    ========================================================================== */
 
+import { createPaymentModal, isUserPremium, getFreePlayCount, checkAndTrackPlay, openPaymentModal, closePaymentModal } from './components/PaymentModal.js';
 import { initStores, authStore, playerStore, uiStore, libraryStore, musicStore } from './store/index.js';
 import { initRouter, route, navigate, guards } from './router/index.js';
 import { createAuthModal, openAuthModal, closeAuthModal } from './components/AuthModal.js';
@@ -46,6 +47,7 @@ async function initApp() {
 
   // Create core components
   createAuthModal();
+  createPaymentModal();
   const sidebar = createSidebar();
   const tabbar = createTabBar();
   const player = createPlayerBar();
@@ -397,7 +399,13 @@ window.DHUN = {
   stores: { authStore, playerStore, uiStore, libraryStore, musicStore },
   navigate,
   openAuthModal,
-  showToast
+  showToast,
+  // Payment functions
+  isUserPremium,
+  getFreePlayCount,
+  checkAndTrackPlay,
+  openPaymentModal,
+  closePaymentModal
 };
 
 // Start the app

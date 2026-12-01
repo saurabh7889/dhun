@@ -6,6 +6,7 @@ import { musicStore, playerStore, uiStore } from '../store/index.js';
 import { getIcon } from '../utils/icons.js';
 import { $, $$, h, debounce, escapeHtml } from '../utils/format.js';
 import { navigate } from '../router/index.js';
+import { checkAndTrackPlay } from '../components/PaymentModal.js';
 
 let searchEl = null;
 let searchInput = null;
@@ -242,6 +243,11 @@ function playTrackFromResults(trackId) {
   const music = musicStore.get();
   const track = music.tracks[trackId];
   if (!track) return;
+
+  // Check premium status before playing
+  if (!checkAndTrackPlay(trackId)) {
+    return;
+  }
 
   // Build queue from visible results
   const trackRows = $$('.trow[data-tid]', searchResults);

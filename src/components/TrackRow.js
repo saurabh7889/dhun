@@ -2,7 +2,8 @@
    DHUN — Track Row Component (matches original design exactly)
    ========================================================================== */
 
-import { playerStore } from '../store/index.js';
+import { playerStore, authStore } from '../store/index.js';
+import { checkAndTrackPlay } from './PaymentModal.js';
 import { getIcon } from '../utils/icons.js';
 import { $, $$, h, fmtTime, escapeHtml } from '../utils/format.js';
 
@@ -75,11 +76,10 @@ export function renderTrackList(container, tracks, options = {}) {
 }
 
 /** Bind track row events */
-function bindTrackRows(container, tracks, context, onPlay, onLike) {
+function bindTrackRows(root, tracks, context, onPlay, onLike) {
   const trackIds = tracks.map(t => t.id);
 
-  // Play buttons (row click)
-  $$('.trow', container).forEach((row, i) => {
+  $$('.trow', root).forEach((row, i) => {
     const trackId = row.getAttribute('data-tid');
     const track = tracks[i];
 
@@ -95,6 +95,11 @@ function bindTrackRows(container, tracks, context, onPlay, onLike) {
         if (onPlay) onPlay('toggle', trackId, track);
         else playerStore.set({ isPlaying: !player.isPlaying });
       } else {
+        // Check premium status before playing
+        if (!checkAndTrackPlay(trackId)) {
+          // Payment modal will handle the user experience
+          return;
+        }
         // Play this track
         if (onPlay) onPlay('play', trackId, track);
         else playTrack(trackId, trackIds, context, tracks);
@@ -111,7 +116,7 @@ function bindTrackRows(container, tracks, context, onPlay, onLike) {
   });
 
   // Like buttons
-  $$('[data-like]', container).forEach(btn => {
+  $$('[data-like]', root).forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const trackId = btn.getAttribute('data-like');

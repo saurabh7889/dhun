@@ -5,6 +5,7 @@
 import { playerStore, uiStore, musicStore } from '../store/index.js';
 import { getIcon, createIconButton } from '../utils/icons.js';
 import { $, $$, h, fmtTime, clamp } from '../utils/format.js';
+import { checkAndTrackPlay } from './PaymentModal.js';
 
 let playerEl = null;
 let railEl = null;
@@ -351,6 +352,20 @@ function openNowPlaying() {
   if (queue.length && queueIndex >= 0) {
     window.location.hash = 'playing';
   }
+}
+
+function playTrackExternal(trackId, trackList, context, trackObjects) {
+  if (!trackList || !trackList.includes(trackId)) return null;
+
+  const index = trackList.indexOf(trackId);
+
+  // Check premium status before playing
+  if (!checkAndTrackPlay(trackId)) {
+    // Payment modal will handle the user experience
+    return null;
+  }
+
+  return { queue: trackList, queueIndex: index, queueContext: context };
 }
 
 /** ===========================
